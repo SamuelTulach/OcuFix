@@ -20,21 +20,6 @@ namespace OcuFix
             }
         }
 
-        private static ProcessPriorityClass _targetRuntimePriorityClass = ProcessPriorityClass.AboveNormal;
-        private static void SwapRuntime()
-        {
-            var runtimeProcesses = Process.GetProcessesByName("oculus-platform-runtime");
-            if (runtimeProcesses.Length == 0)
-                return;
-
-            var runtimeProcess = runtimeProcesses[0];
-            if (runtimeProcess.PriorityClass != _targetRuntimePriorityClass)
-            {
-                (runtimeProcess.PriorityClass, _targetRuntimePriorityClass) = (_targetRuntimePriorityClass, runtimeProcess.PriorityClass);
-                Plugin.Log.Info("Runtime priority set");
-            }
-        }
-
         private static ProcessPriorityClass _targetServerPriorityClass = ProcessPriorityClass.AboveNormal;
         private static void SwapServer()
         {
@@ -57,7 +42,6 @@ namespace OcuFix
 
             if (Configuration.PluginConfig.Instance.SetPriority)
             {
-                SwapRuntime();
                 SwapServer();
             }
         }

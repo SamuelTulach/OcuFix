@@ -9,7 +9,7 @@ using BeatSaberMarkupLanguage.Settings;
 using OcuFix.Configuration;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.XR;
+using UnityEngine.XR.OpenXR;
 using IPALogger = IPA.Logging.Logger;
 
 namespace OcuFix
@@ -22,9 +22,9 @@ namespace OcuFix
 
         private bool ShouldIgnore()
         {
-            if (!XRSettings.loadedDeviceName.ToLower().Contains("oculus") && PluginConfig.Instance.EnableChecks)
+            if (!OpenXRRuntime.name.Contains("Oculus") && PluginConfig.Instance.EnableChecks)
             {
-                Plugin.Log.Warn("Oculus vrmode not set, ignoring");
+                Plugin.Log.Warn("OpenXR runtime is not Oculus, ignoring");
                 return true;
             }
 
@@ -44,7 +44,6 @@ namespace OcuFix
             Log = logger;
 
             PluginConfig.Instance = config.Generated<PluginConfig>();
-            BSMLSettings.instance.AddSettingsMenu("OcuFix", "OcuFix.Views.Settings.bsml", Configuration.PluginConfig.Instance);
         }
 
         [OnStart]
@@ -55,6 +54,12 @@ namespace OcuFix
 
             AswHelper.DisableAswWrapper();
             ProcessPriorityHelper.SwapPrioritiesWrapper();
+            BeatSaberMarkupLanguage.Util.MainMenuAwaiter.MainMenuInitializing += MainMenuInit;
+        }
+        
+        public void MainMenuInit()
+        {
+            BSMLSettings.Instance.AddSettingsMenu("OcuFix", "OcuFix.Views.Settings.bsml", PluginConfig.Instance);
         }
 
         [OnExit]
